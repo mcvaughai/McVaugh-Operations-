@@ -132,7 +132,7 @@ async function check(name, fn) { try { await fn(); results.push(['PASS', name]);
     // 24 of the 25 are live; the framed-mirror one is retired and archived, so it drops out of the board
     // and out of the published hub without being deleted.
     const hub = s.tasks.filter(t => t.id.startsWith('hub-')); assert.equal(hub.length, 24);
-    assert.equal(hub.filter(t => t.lifecycle === 'stale').length, 4, 'somebody should, nobody does');
+    assert.equal(hub.filter(t => t.lifecycle === 'stale').length, 3, 'somebody should, nobody does — budget revision was rewritten to current on 27 November');
     // Rewritten 9 November from the meetings: the 2006 text is gone, nothing points at the purchasing list,
     // and the two steps nobody confirmed are recorded as dropped rather than published as fact.
     const nwo = s.tasks.find(t => t.id === 'hub-new_work_order');
@@ -148,8 +148,8 @@ async function check(name, fn) { try { await fn(); results.push(['PASS', name]);
     const dbp = s.tasks.find(t => t.id === 'obs-procedures-for-the-mch-database'); assert.match(dbp.steps, /Work orders must be in the database prior to work commencing/); assert.equal(dbp.owner_id, 'james', 'the work-order guide moved off Maria: entry is James\'s, Lonnie backs it up');
     assert.equal(dbp.backup_id, 'lonnie');
     await call('POST', '/api/tasks/hub-new_work_order', { proposed: 0, owner_id: 'maria' });
-    const r = (await call('POST', '/api/import/opshub', { filename: 'hub.json', content: fs.readFileSync(path.join(__dirname, '..', 'seed', 'mch-ops-hub.json'), 'utf8') })).body; assert.equal(r.tasks, 17, 'the 17 the snapshot may refresh');
-    assert.equal(r.procedures_kept.length, 8, 'the 8 decided here — one retired, four stale, three rewritten — are not overwritten by the old file');
+    const r = (await call('POST', '/api/import/opshub', { filename: 'hub.json', content: fs.readFileSync(path.join(__dirname, '..', 'seed', 'mch-ops-hub.json'), 'utf8') })).body; assert.equal(r.tasks, 14, 'the 14 the snapshot may refresh');
+    assert.equal(r.procedures_kept.length, 11, 'the 11 decided here — one retired, three stale, seven rewritten — are not overwritten by the old file');
     assert.ok(r.procedures_kept.some(x => x.id === 'hub-framed_mirror_purchase' && x.lifecycle === 'retired'));
     const again = (await call('GET', '/api/state')).body.tasks.find(t => t.id === 'hub-new_work_order'); assert.equal(again.proposed, 0, 'review kept'); assert.equal(again.owner_id, 'maria', 'owner change kept');
   });

@@ -2314,6 +2314,172 @@ const UPDATES = [
       label: 'Budget modification placed with James on the transcripts; Unclassified down to 7',
       source: 'manual', actor: 'brittany', external_id: 'budget-modification-james-2026-11-13' });
   } },
+
+  // Brittany went through all three accounting SOPs line by line and said who does each item. [Brittany 11/27]
+  // Each cadence was one procedure with two people's work in it, so each splits in two: a list a person can
+  // open and see only their own work. Several lines that were steps of one job are folded into that job.
+  { key: 'accounting-split-by-person-2026-11-27', apply(db) {
+    const ts = nowIso();
+    const SRC = 'Brittany, 2026-11-27 — line-by-line review of the three accounting SOPs';
+    const steps = a => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
+
+    // ---- WEEKLY ----
+    upsert(db, 'tasks', { id: 'hub-accounting_weekly', title: 'Accounting weekly — Brittany',
+      owner_id: 'brittany', backup_id: null, department_id: 'accounting', hub_category: 'Financial',
+      content_locked: 1, documented: 1, verified: 0, lifecycle: 'current', proposed: 0,
+      trigger: 'Every week, and the check run every Friday.',
+      steps: steps([
+        'FRIDAY: submit the list of suggested checks to print, and auto-pays and payments, to Jim and Kenneth.',
+        'Request draws.',
+        'Scan and copy checks from the mail — one job end to end: scan and save to M-Accting-AR-Incoming Checks; make two copies, one to Teresa and one kept as backup; create the deposit slip and deposit at the bank; book the deposit in QuickBooks; staple the deposit receipt to the check copy and file it in the deposits folder.',
+        'Book received draws in QuickBooks and mark them in the database.',
+        'Send shutoff notices to TA and OA past due on water.',
+      ]),
+      inputs: 'Kenneth has his own weekly list: straight invoices, the database → QuickBooks import, utilities and autopays, the bank check for unbooked items, and verifying purchase orders.',
+      missing_info: 'No backup. If Brittany is out on a Friday the check run has no second name against it.',
+      review_note: 'Split from the 2006 Accounting Weekly Tasks on 27 November [Brittany 11/27]. Five of the eighteen steps were Kenneth\'s and moved to his own weekly list; the supplemental draw form for 59NKW and 11419 St Germain, checking the Incoming Checks folder, and moving check copies to Checks Received were removed; "request draws via Built.com and Excel/email to bank" is just "request draws"; and five steps that were one job — scanning, copying, depositing, booking and filing — are folded into one.',
+      next_action: 'Name a backup for the Friday check run.',
+      source: SRC, updated_at: ts });
+
+    upsert(db, 'tasks', { id: 'sop-acct-weekly-kenneth', title: 'Accounting weekly — Kenneth',
+      owner_id: 'kenneth', backup_id: null, department_id: 'accounting',
+      content_locked: 1, documented: 1, verified: 0, lifecycle: 'current', proposed: 0,
+      trigger: 'Every week.',
+      steps: steps([
+        'Enter straight invoices — the ones not in the database — directly into QuickBooks.',
+        'Run the database → QuickBooks work order and purchase order import, manually if it does not run.',
+        'Book, enter and pay all utility bills and autopays for the month.',
+        'Utilities: Gainsborough Waste, Yellowstone, Kankels (59NKW), Houston Seal Patrol, and the insurance autopays.',
+        'Check the bank accounts for wires and unbooked autopays, and book anything missing in QuickBooks.',
+        'Verify purchase orders found in, or expected in, the database.',
+      ]),
+      inputs: 'Split out of the weekly list Brittany used to hold alone. Hers is the Friday check run, draws, incoming checks and water shutoff notices.',
+      missing_info: 'No backup.',
+      review_note: 'Created 27 November from the 2006 Accounting Weekly Tasks: these five steps, and verifying purchase orders, are Kenneth\'s. [Brittany 11/27]',
+      source: SRC, updated_at: ts });
+
+    // ---- MONTHLY ----
+    upsert(db, 'tasks', { id: 'hub-accounting_monthly', title: 'Accounting monthly — Kenneth',
+      owner_id: 'kenneth', backup_id: null, department_id: 'accounting', hub_category: 'Financial',
+      content_locked: 1, documented: 1, verified: 0, lifecycle: 'current', proposed: 0,
+      trigger: 'Every month. The sales and use tax filing is fixed to the 18th.',
+      steps: steps([
+        'Builders Risk reporting — one job end to end: copy last month\'s worksheet and update the name and dates; update the value column with the current job value from the MCH P&L by Job report (value = total COGS + 990 PUD + total expenses where BCH reimburses soft costs); add houses that now have foundation and remove the ones that have finished; email the sheet to Carol Hocks at BCH.',
+        'Report MVID sales and use tax — the 18th of every month.',
+        'Transfer the designated reserve money from budget to the reserve account at Prosperity.',
+        'Same bank: make the QuickBooks transfer from checking to savings in TA.',
+        'Banyan Tree payments from BBj — update the reconciliation after every payment.',
+        'Process general payables.',
+        'Prepare invoices for title companies on a TA or OA sale.',
+      ]),
+      inputs: 'Brittany has her own monthly list: AMEX, TA/OA water billing, late fees and past due notices, the cash report, and bank reconciliations.',
+      missing_info: 'No backup.',
+      review_note: 'Split on 27 November [Brittany 11/27]. Six of the seventeen steps were Brittany\'s and moved to her own monthly list. The five Builders Risk steps are one job and are folded into one.',
+      source: SRC, updated_at: ts });
+
+    upsert(db, 'tasks', { id: 'sop-acct-monthly-brittany', title: 'Accounting monthly — Brittany',
+      owner_id: 'brittany', backup_id: null, department_id: 'accounting',
+      content_locked: 1, documented: 1, verified: 0, lifecycle: 'current', proposed: 0,
+      trigger: 'Every month.',
+      steps: steps([
+        'Process the AMEX bill, saving receipts in folders by statement date.',
+        'Bill TA and OA water.',
+        'Issue late fees and re-send past due notices — RROPOA, OA, TA.',
+        'Update the cash report.',
+        'Submit the cash report.',
+        'Bank reconciliations.',
+      ]),
+      inputs: 'Split out of the monthly list Kenneth used to hold alone. His is Builders Risk, sales and use tax, the Prosperity reserve transfers, Banyan Tree, general payables and title company invoices.',
+      missing_info: 'No backup.',
+      review_note: 'Created 27 November from the 2006 Accounting Monthly Tasks. [Brittany 11/27]',
+      source: SRC, updated_at: ts });
+
+    // ---- QUARTERLY / YEARLY / AS NEEDED ----
+    upsert(db, 'tasks', { id: 'hub-accounting_quarterly_yearly', title: 'Accounting quarterly, yearly and as-needed — Kenneth',
+      owner_id: 'kenneth', backup_id: null, department_id: 'accounting', hub_category: 'Financial',
+      content_locked: 1, documented: 1, verified: 0, lifecycle: 'current', proposed: 0,
+      trigger: 'Quarterly, yearly, and as the item arises.',
+      steps: steps([
+        'QUARTERLY: GL audits.',
+        'YEARLY: bill annual HOA assessments — TA, OA, POA, Mitigation.',
+        'YEARLY: update the HOA budgets.',
+        'YEARLY: update the property tax spreadsheet.',
+        'YEARLY: transfer the previous year\'s QuickBooks files to the CPA through the BKC website.',
+        'YEARLY: medical, dental and vision insurance.',
+        'YEARLY: manage the 401K.',
+        'AS NEEDED: set up new wires at the bank.',
+        'AS NEEDED: request intercompany bank transfers (with Brittany).',
+        'AS NEEDED: review settlement statements.',
+        'AS NEEDED: misc. insurance items.',
+        'AS NEEDED: update subs\' W-9, GL expiry date and EIN in QuickBooks, and add new vendors.',
+        'AS NEEDED: add new resident information into QuickBooks for TA, OA and POA.',
+        'AS NEEDED: contact the HOA attorney, with the information from Brittany.',
+        'AS NEEDED: send new companies to the CPA.',
+        'AS NEEDED: send MCH QuickBooks items that will not import to IT, to add to the database / QB import.',
+      ]),
+      inputs: 'Brittany has her own quarterly and yearly list: the financial and % of completion reports, intercompanies, payroll reports, CBUSA vendor reporting, the 1099s, and job and loan reconciliations.',
+      missing_info: 'Two as-needed items were not covered in the 27 November review and keep what the 2006 SOP said: setting up new bank wires (Kenneth) and requesting intercompany bank transfers (Brittany and Kenneth). No backup on any of this.',
+      review_note: 'Split on 27 November [Brittany 11/27]. Nine items moved to Brittany, and CBUSA vendor reporting moved from yearly to quarterly with her.',
+      source: SRC, updated_at: ts });
+
+    upsert(db, 'tasks', { id: 'sop-acct-quarterly-brittany', title: 'Accounting quarterly, yearly and as-needed — Brittany',
+      owner_id: 'brittany', backup_id: null, department_id: 'accounting',
+      content_locked: 1, documented: 1, verified: 0, lifecycle: 'current', proposed: 0,
+      trigger: 'Quarterly, yearly, and as the item arises.',
+      steps: steps([
+        'QUARTERLY: prepare the financial reports.',
+        'QUARTERLY: % of completion reports.',
+        'QUARTERLY: balance the intercompanies.',
+        'QUARTERLY: clear and reduce the intercomps.',
+        'QUARTERLY: payroll reports — Texas Mutual and Texas Workforce Commission.',
+        'QUARTERLY: CBUSA vendor reporting. Moved here from yearly on 27 November. [Brittany 11/27]',
+        'YEARLY: prepare the 1099s, start to finish.',
+        'AS NEEDED: job and project reconciliations.',
+        'AS NEEDED: loan tracking and debt schedule update.',
+        'AS NEEDED: request intercompany bank transfers (with Kenneth).',
+      ]),
+      inputs: 'Split out of the quarterly and yearly list Kenneth used to hold alone. The 1099s used to be split — Brittany checked the EIN and the 1099 button in QuickBooks, Kenneth finalised and sent. They are hers end to end now.',
+      missing_info: 'No backup.',
+      review_note: 'Created 27 November from the 2006 Accounting Quarterly & Yearly Tasks. [Brittany 11/27]',
+      source: SRC, updated_at: ts });
+
+    addEvent(db, { entity_type: 'task', entity_id: 'hub-accounting_weekly', kind: 'setup', status: 'info',
+      label: 'The three accounting SOPs split by person into six: each of Brittany and Kenneth has a weekly, a monthly and a quarterly/yearly list of their own',
+      source: 'manual', actor: 'brittany', external_id: 'accounting-split-by-person-2026-11-27' });
+  } },
+
+  // "Rewrite the budget from stale to current." [Brittany 11/27] The 6 November meeting says what really
+  // happens, so the 2006 routine — the overage log, the weekly print, the tactical meeting — comes out.
+  { key: 'budget-revision-current-2026-11-27', apply(db) {
+    const ts = nowIso();
+    const steps = [
+      '1. A price comes in above what the budget carries — a bid, a quote, a change, an overage.',
+      '2. Construction agrees the number. The budget in the database is a final number approved by Jim after bidding and negotiating; a change to it is the same kind of decision, not an entry correction. [All-office 11/06]',
+      '3. James raises the budget increase request in the database, with the reason on it. "Technically, whenever you request a budget change, you should put an explanation there — a reason we went over in lumber because of the rain, whatever explanation." [M 10/20]',
+      '4. A standard budget increase takes one approval: the Director of Operations, Teresa. A larger or non-standard one was said on the call to need two, the Director of Operations and Jim — that was not settled. [All-office 11/06]',
+      '5. Email the approver. The database does not reliably put it in their inbox: "the only way that I know that there is a budget change needing approval is because you have to tell me." Notify Teresa and Kenneth by email. [All-office 11/06]',
+      '6. Submit again so it goes to Teresa to approve. [All-office 11/06]',
+      '7. Once it is approved, the work order or purchase order can be raised against the new budget. The database is not supposed to let a work order through that takes the job over budget. [J 10/12]',
+      '8. The dates on the budget increases in the database are the log. "I have never seen a budget revision log, but the budgets in the database have dates on when all of the budget increases are made — technically that could act as a log." There is no separate log, no weekly print and nothing forwarded for a tactical meeting. [M 10/20]',
+    ].join('\n');
+    const t = db.prepare('SELECT review_note FROM tasks WHERE id = ?').get('hub-budget_revision'); if (!t) return;
+    upsert(db, 'tasks', { id: 'hub-budget_revision', title: 'Budget increase request',
+      lifecycle: 'current', content_locked: 1, owner_id: 'james', backup_id: 'lonnie',
+      department_id: 'purchasing', hub_category: 'Operations', documented: 1, verified: 0, board: 'next',
+      trigger: 'A price comes in above the budget on the job, or a revision arrives from construction or from Teresa.',
+      steps,
+      missing_info: 'Two things the 6 November call left open. Whether a non-standard increase really needs two approvals — the Director of Operations and Jim — or one: "two approvals, I think" was as far as it got. And whether the request reaches the approver\'s database inbox at all; they were testing it live on the call and never confirmed it works. Until that is known, the email is the notification, not a courtesy.',
+      next_action: 'Raise one real budget increase with James and Teresa and watch whether it lands in her database inbox. That settles both open questions.',
+      review_note: [t.review_note, 'Rewritten from stale to current on 27 November [Brittany 11/27]. The 2006 procedure had the superintendent forwarding to the Director of Construction, an overage log, a weekly print, the President reviewing it at the tactical meeting and the CFO updating QuickBooks. None of that happens. What does happen is in the all-office meeting of 6 November and Maria\'s call of 20 October.'].filter(Boolean).join('\n'),
+      source: 'All-office meeting 2026-11-06; Maria call 2026-10-20; Jim call 2026-10-12', updated_at: ts });
+
+    upsert(db, 'decisions', { id: 'dec-budget-increase-route', status: 'accepted', decided_by: 'Brittany',
+      reason: 'Rewritten from stale to current. The budget increase request in the database with a reason on it, one approval from the Director of Operations for a standard increase, and an email to Teresa and Kenneth because the database does not reliably notify them. The dates on the increases are the log; there is no separate one. [Brittany 11/27]' });
+
+    addEvent(db, { entity_type: 'task', entity_id: 'hub-budget_revision', kind: 'setup', status: 'info',
+      label: 'Budget revision rewritten from stale to current as the budget increase request, from the 6 November and 20 October meetings',
+      source: 'manual', actor: 'brittany', external_id: 'budget-revision-current-2026-11-27' });
+  } },
 ];
 function applyUpdates(db) {
   const applied = new Set(JSON.parse(db.prepare("SELECT value FROM meta WHERE key = 'applied_updates'").get()?.value || '[]'));
